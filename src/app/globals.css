@@ -1,0 +1,415 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-base: #0a0908;
+  --text-primary: #f2f0ec;
+  --text-muted: #8a857c;
+  /* Lightened from #6e6b64 (3.74:1 on --bg-base, fails WCAG AA for normal
+     text) to hit ~4.7:1 while keeping the same warm-gray hue. */
+  --text-dim: #7f7b73;
+  --accent-primary: #ff2d55;
+  --accent-secondary: #e8ff3d;
+  --border-subtle: rgba(242, 240, 236, 0.08);
+  --border-medium: rgba(242, 240, 236, 0.18);
+  /* next/font defines --font-anton / --font-archivo / --font-jetbrains on
+     <body> (self-hosted, hashed family names). These stacks must reference
+     them; a bare "Anton" only works if the visitor has it installed. They
+     are resolved where used (inside <body>), not on :root. */
+  --magenta-glow: rgba(255, 45, 85, 0.18);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  color: var(--text-primary);
+  background: var(--bg-base);
+  font-family: var(--font-archivo), "Archivo", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent-primary);
+  color: #0a0908;
+}
+
+@layer utilities {
+  /* .font-display comes from tailwind.config (var(--font-anton)). */
+  .font-mono-data {
+    font-family: var(--font-jetbrains), "JetBrains Mono", monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Static grain texture for page shells (server-safe) */
+.grain-static {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Accent surface hover — replaces generic white/5 overlays */
+.hover-surface {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.hover-surface:hover {
+  background-color: rgba(255, 45, 85, 0.04);
+  border-color: rgba(255, 45, 85, 0.25);
+}
+
+/* Ticket-stub perforated edge — signature identity element.
+   Scoped to @layer components so Tailwind positioning utilities
+   (fixed / absolute) applied on the same element still win — an
+   unlayered rule here would silently override them. */
+@layer components {
+  .ticket-stub {
+    position: relative;
+  }
+
+  .ticket-stub::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -7px;
+    width: 14px;
+    background-image: radial-gradient(
+      circle at 0 50%,
+      transparent 6px,
+      var(--bg-base) 6.5px
+    );
+    background-size: 14px 18px;
+    background-repeat: repeat-y;
+    background-position: left center;
+    pointer-events: none;
+    z-index: 2;
+  }
+}
+
+.scanlines {
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    rgba(0, 0, 0, 0.12) 2px,
+    rgba(0, 0, 0, 0.12) 3px
+  );
+}
+
+.vignette {
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+.media-overlay {
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(10, 9, 8, 0.82) 0%,
+      rgba(10, 9, 8, 0.45) 45%,
+      rgba(10, 9, 8, 0.7) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(10, 9, 8, 0.55) 0%,
+      transparent 30%,
+      transparent 70%,
+      rgba(10, 9, 8, 0.75) 100%
+    ),
+    radial-gradient(
+      ellipse at 35% 45%,
+      var(--magenta-glow),
+      transparent 55%
+    );
+}
+
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-track {
+  animation: ticker 40s linear infinite;
+}
+
+/* Techno slide — chromatic glitch on enter (no noise, photosensitivity-safe) */
+@keyframes slide-chromatic-glitch {
+  0% {
+    transform: translateX(3px);
+    filter:
+      drop-shadow(-3px 0 0 rgba(255, 45, 85, 0.26))
+      drop-shadow(3px 0 0 rgba(0, 229, 255, 0.2));
+  }
+  45% {
+    transform: translateX(-1.5px);
+    filter:
+      drop-shadow(-2px 0 0 rgba(255, 45, 85, 0.12))
+      drop-shadow(2px 0 0 rgba(0, 229, 255, 0.09));
+  }
+  100% {
+    transform: translateX(0);
+    filter: none;
+  }
+}
+
+.slide-glitch-enter {
+  animation: slide-chromatic-glitch 180ms cubic-bezier(0.2, 0, 0.85, 1) forwards;
+  will-change: transform, filter;
+}
+
+/* Variant: sharper chromatic snap, no background punch */
+@keyframes slide-glitch-sharp-keyframes {
+  0% {
+    transform: translateX(5px) skewX(-0.4deg);
+    filter:
+      drop-shadow(-4px 0 0 rgba(255, 45, 85, 0.32))
+      drop-shadow(4px 0 0 rgba(0, 229, 255, 0.24));
+  }
+  55% {
+    transform: translateX(-2px);
+    filter:
+      drop-shadow(-2px 0 0 rgba(255, 45, 85, 0.14))
+      drop-shadow(2px 0 0 rgba(0, 229, 255, 0.1));
+  }
+  100% {
+    transform: translateX(0) skewX(0);
+    filter: none;
+  }
+}
+
+.slide-glitch-sharp {
+  animation: slide-glitch-sharp-keyframes 180ms cubic-bezier(0.2, 0, 0.85, 1) forwards;
+  will-change: transform, filter;
+}
+
+/* Variant: horizontal slice cut */
+@keyframes slide-glitch-slice-keyframes {
+  0% {
+    transform: translateX(-6px);
+    clip-path: inset(0 0 48% 0);
+    filter: drop-shadow(2px 0 0 rgba(255, 45, 85, 0.2));
+  }
+  40% {
+    transform: translateX(4px);
+    clip-path: inset(52% 0 0 0);
+  }
+  100% {
+    transform: translateX(0);
+    clip-path: inset(0);
+    filter: none;
+  }
+}
+
+.slide-glitch-slice {
+  animation: slide-glitch-slice-keyframes 180ms cubic-bezier(0.2, 0, 0.85, 1) forwards;
+  will-change: transform, clip-path;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-glitch-enter,
+  .slide-glitch-sharp,
+  .slide-glitch-slice {
+    animation: none;
+    transform: none;
+    filter: none;
+    clip-path: none;
+  }
+}
+
+/* Speaker + concentric bass-hit rings on slide change */
+@keyframes speaker-wave-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.4);
+    opacity: 0;
+  }
+}
+
+.speaker-wave-burst {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.speaker-wave-ring {
+  width: 2.25rem;
+  height: 2.25rem;
+  transform: translate(-50%, -50%) scale(0.35);
+  animation: speaker-wave-expand 260ms cubic-bezier(0.18, 0, 0.82, 1) forwards;
+  opacity: 0;
+}
+
+.speaker-wave-icon {
+  filter: drop-shadow(0 0 10px rgba(255, 45, 85, 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speaker-wave-burst {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+
+  .techcity-marker-core {
+    animation: none !important;
+  }
+
+  .techcity-circuit-line {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Leaflet map — OSM tiles darkened via CSS filter (no API key) */
+.techcity-map-shell .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9)
+    saturate(0.88);
+}
+
+.techcity-map .leaflet-control-attribution {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  margin: 0 6px 4px 0 !important;
+  padding: 0 !important;
+  font-family: var(--font-jetbrains), "JetBrains Mono", monospace !important;
+  font-size: 8px !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim) !important;
+  opacity: 0.75;
+}
+
+.techcity-map .leaflet-control-attribution a {
+  color: var(--text-dim) !important;
+  text-decoration: none;
+}
+
+.techcity-map .leaflet-control-attribution a:hover {
+  color: var(--text-muted) !important;
+}
+
+.techcity-marker-wrap {
+  background: transparent !important;
+  border: none !important;
+}
+
+.techcity-marker-core {
+  animation: techcity-pulse 2.4s ease-in-out infinite;
+}
+
+.techcity-marker-wrap--active .techcity-marker-core {
+  animation: techcity-pulse-active 1.2s ease-in-out infinite;
+}
+
+@keyframes techcity-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.88;
+  }
+}
+
+@keyframes techcity-pulse-active {
+  0%,
+  100% {
+    transform: scale(1.12);
+  }
+  50% {
+    transform: scale(1.22);
+  }
+}
+
+.techcity-circuit-line {
+  animation: techcity-dash 1.4s linear infinite;
+}
+
+.techcity-circuit-line--dim {
+  animation: none;
+}
+
+@keyframes techcity-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.techcity-map .leaflet-popup-content-wrapper {
+  border-radius: 0 !important;
+  border: 1px solid var(--border-medium) !important;
+  background: var(--bg-base) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 0 0 1px rgba(255, 45, 85, 0.08);
+}
+
+.techcity-map .leaflet-popup-content {
+  margin: 12px 14px !important;
+}
+
+.techcity-map .leaflet-popup-tip {
+  background: var(--bg-base) !important;
+  border: 1px solid var(--border-medium);
+  box-shadow: none !important;
+}
+
+.techcity-popup-inner {
+  position: relative;
+}
+
+.techcity-popup-inner::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -12px -14px;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't trigger :focus-visible). */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
